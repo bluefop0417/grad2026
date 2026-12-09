@@ -487,6 +487,23 @@ function initScreen(){
   const sprites=new Map(),entries=new Map(),queue=[];let spot=null;
   const flakes=[],parts=[];let shoot=null;let lastT=performance.now(),T=0;
 
+  // 배경 별자리: 연수지구 성당 이름
+  const PARISHES=['송도성체성혈성당','옥련동 성당','성김대건 성당','선학동성당','동춘동성당','한국순교성인성당','연수성당','청학동성당'];
+  const CPOS=[[200,150],[1710,160],[160,450],[1760,450],[440,720],[1490,720],[760,900],[1180,910]];
+  function drawConstellations(b){
+    b.save();b.scale(dpr,dpr);
+    PARISHES.forEach((nm,i)=>{
+      let seed=i*7919+17;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+      const [cx,cy]=CPOS[i],n=5+(i%2),pts=[];
+      for(let k=0;k<n;k++)pts.push([cx-100+k*(200/(n-1))+(rnd()-0.5)*34,cy-45+rnd()*75]);
+      b.strokeStyle='rgba(255,209,102,.3)';b.lineWidth=1.4;b.beginPath();
+      pts.forEach((p,k)=>k?b.lineTo(p[0],p[1]):b.moveTo(p[0],p[1]));b.stroke();
+      for(const [x,y] of pts){const r=2.2+rnd()*2.2;const gl=b.createRadialGradient(x,y,0,x,y,r*5);gl.addColorStop(0,'rgba(255,240,200,.55)');gl.addColorStop(1,'rgba(255,240,200,0)');b.fillStyle=gl;b.beginPath();b.arc(x,y,r*5,0,7);b.fill();b.fillStyle='#fff6dc';b.beginPath();b.arc(x,y,r,0,7);b.fill()}
+      b.font='26px Jua, sans-serif';try{b.letterSpacing='3px'}catch(e){}b.textAlign='center';b.textBaseline='top';
+      b.fillStyle='rgba(255,224,150,.62)';b.shadowColor='rgba(255,209,102,.55)';b.shadowBlur=10;b.fillText(nm,cx,cy+48);b.shadowBlur=0;
+    });
+    b.restore();
+  }
   function resize(){
     // 항상 가로 16:9(1920x1080) 화면으로 고정. 세로 창이면 90도 돌려서 꽉 채움
     W=1920;H=1080;const rot=innerHeight>innerWidth,aw=rot?innerHeight:innerWidth,ah=rot?innerWidth:innerHeight,sc=Math.min(aw/W,ah/H);
@@ -495,7 +512,7 @@ function initScreen(){
     BASE=Math.min(W,H)*0.17*S.size;
     bg=mk(cv.width,cv.height);const b=bg.getContext('2d');
     const g=b.createRadialGradient(cv.width/2,cv.height*0.45,0,cv.width/2,cv.height*0.45,Math.max(cv.width,cv.height)*0.75);
-    g.addColorStop(0,'#24396e');g.addColorStop(0.55,'#14213d');g.addColorStop(1,'#070c20');b.fillStyle=g;b.fillRect(0,0,cv.width,cv.height);
+    g.addColorStop(0,'#24396e');g.addColorStop(0.55,'#14213d');g.addColorStop(1,'#070c20');b.fillStyle=g;b.fillRect(0,0,cv.width,cv.height);drawConstellations(b);
     flakes.length=0;const nf=Math.round(W*H/9000);for(let i=0;i<nf;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:0.8+Math.random()*2.6,v:12+Math.random()*30,ph:Math.random()*6});
     for(const sp of sprites.values()){sp.cache=null;clampIn(sp)}
   }
@@ -634,7 +651,7 @@ function initScreen(){
   let curT;addEventListener('mousemove',()=>{$('screen').classList.remove('nocursor');clearTimeout(curT);curT=setTimeout(()=>$('screen').classList.add('nocursor'),2500)});
 
   addEventListener('resize',resize);resize();requestAnimationFrame(frame);
-  if(document.fonts&&document.fonts.load)document.fonts.load('20px Jua').then(()=>{for(const sp of sprites.values())sp.cache=null});
+  if(document.fonts&&document.fonts.load)document.fonts.load('20px Jua').then(()=>{for(const sp of sprites.values())sp.cache=null;resize()});
 
   // 숨김(삭제) 처리: 관리 암호 경로에 숨김 목록 저장
   function hideEntry(e){

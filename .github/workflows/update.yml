@@ -1,0 +1,18 @@
+name: update-page
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update index.html from staging
+        run: |
+          curl -sf "https://songdoparty-default-rtdb.asia-southeast1.firebasedatabase.app/mod/_stage_grad/html.json" -o raw.json
+          python3 -c "import json;open('index.html','w',encoding='utf-8').write(json.load(open('raw.json',encoding='utf-8')))"
+          rm raw.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Update index.html" && git push)

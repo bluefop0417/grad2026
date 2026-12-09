@@ -1,0 +1,20 @@
+name: fetch-page
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get index.html
+        run: |
+          if [ -f index.html ]; then echo "already there"; exit 0; fi
+          curl -sf "https://songdoparty-default-rtdb.asia-southeast1.firebasedatabase.app/mod/_stage_grad/html.json" -o raw.json
+          python3 -c "import json;open('index.html','w',encoding='utf-8').write(json.load(open('raw.json',encoding='utf-8')))"
+          rm raw.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Add index.html"
+          git push
